@@ -1,0 +1,21 @@
+{
+  "slug": "starter-heartbeats",
+  "title": "How Many Times Will Your Heart Beat Today?",
+  "global": "FILM",
+  "width": 1080,
+  "height": 1920,
+  "duration": 26,
+  "fps": 30,
+  "voice": "af_heart:0.6,bf_emma:0.4",
+  "speed": 1,
+  "lang": "en-us",
+  "lines": [
+    { "t": 0.3,  "text": "How many times will your heart beat today? Take a guess." },
+    { "t": 4.4,  "text": "At rest, it beats about seventy times a minute.", "caption": "At rest, it beats about 70 times a minute." },
+    { "t": 8.0,  "text": "A little more than one every second." },
+    { "t": 11.4, "text": "Each dot here is a thousand beats.", "caption": "Each dot here is 1,000 beats." },
+    { "t": 13.6, "text": "An hour is about four thousand two hundred.", "caption": "An hour is about 4,200." },
+    { "t": 22.0, "text": "About a hundred thousand. And tomorrow, it starts again.", "caption": "About 100,000. And tomorrow, it starts again." }
+  ],
+  "score": { "root": 110.0, "mode": "major", "bpm": 72 }
+}

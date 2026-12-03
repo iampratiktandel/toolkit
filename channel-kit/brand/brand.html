@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brand Assets</title>
+<style>
+  html,body{margin:0;background:#111;color:#eee;font-family:Consolas,monospace}
+  canvas{display:block}
+  body.preview canvas{max-width:100%;height:auto;margin:24px auto;box-shadow:0 0 0 1px #333}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+"use strict";
+/* Channel brand assets. Rendered by tools/brand.js:
+     ?asset=avatar     800 x 800    channel avatar (shown as a circle, down to 48 px)
+     ?asset=banner     2560 x 1440  channel banner (safe area 1546 x 423, centred)
+     ?asset=watermark  150 x 150    video watermark (transparent)
+   Open this file in a browser (no ?asset) to preview. After editing, run
+   node tools/inline-fonts.js brand/brand.html, then node tools/brand.js.
+   EDIT: the name, tagline, colours and mark() below. */
+
+/*FONTS-BEGIN*/
+var FONT_DATA = {};
+/*FONTS-END*/
+
+var NAME = "YOUR CHANNEL", TAGLINE = "YOUR PROMISE, IN A FEW WORDS.";
+var INK = "#101116", PAPER = "#f1ede4", ACCENT = "#ff6a1a";
+var SIZES = { avatar:[800,800], banner:[2560,1440], watermark:[150,150] };
+var asset = (/[?&]asset=(\w+)/.exec(location.search) || [0,"avatar"])[1];
+var cv = document.getElementById("c"), g = cv.getContext("2d");
+cv.width = SIZES[asset][0]; cv.height = SIZES[asset][1];
+var W = cv.width, H = cv.height;
+
+function ground(){
+  var gr = g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,"#1a1b22"); gr.addColorStop(1,INK);
+  g.fillStyle = gr; g.fillRect(0,0,W,H);
+}
+/* the mark: a simple, ownable shape that reads at 48 px. Replace with your own. */
+function mark(cx, cy, s){
+  g.fillStyle = PAPER; g.fillRect(cx - s/2, cy - s/2, s*0.62, s);
+  g.fillStyle = ACCENT; g.fillRect(cx - s/2 + s*0.72, cy - s/2, s*0.28, s);
+}
+function text(s, x, y, size, o){
+  o = o || {};
+  g.font = (o.weight||800) + " " + size + "px " + (o.mono ? "Mono" : "Display");
+  g.fontStretch = o.mono ? "normal" : "expanded";
+  g.letterSpacing = (o.track||0) + "px";
+  g.fillStyle = o.color || PAPER; g.textAlign = o.align || "center"; g.textBaseline = "alphabetic";
+  g.fillText(s, x, y);
+}
+function render(){
+  if(asset === "avatar"){ ground(); mark(W/2, H/2, 400); }
+  else if(asset === "banner"){
+    ground();
+    /* everything that matters inside the 1546 x 423 safe area (x 507..2053, y 508..931) */
+    mark(W/2, 590, 120);
+    text(NAME, W/2, 790, 140, { track:8 });
+    text(TAGLINE, W/2, 880, 44, { mono:true, weight:600, track:10, color:"rgba(241,237,228,0.72)" });
+  } else { g.clearRect(0,0,W,H); mark(W/2, H/2, 96); }
+}
+function load(){
+  var a = new FontFace("Display", "url(data:font/ttf;base64," + FONT_DATA.display + ")", { weight:"100 900", stretch:"62% 125%" });
+  var m = new FontFace("Mono", "url(data:font/ttf;base64," + FONT_DATA.mono + ")", { weight:"100 800" });
+  return Promise.all([a.load(), m.load()]).then(function(f){ f.forEach(function(x){ document.fonts.add(x); }); });
+}
+if(!/asset=/.test(location.search)) document.body.className = "preview";
+load().then(function(){ render(); window.BRAND_READY = true; })
+      .catch(function(e){ console.error(e); document.body.textContent = "fonts not inlined: node tools/inline-fonts.js brand/brand.html"; });
+})();
+</script>
+</body>
+</html>

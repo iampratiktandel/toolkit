@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thumbnail</title>
+<style>html,body{margin:0;background:#000}#c{display:block}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+(function(){
+"use strict";
+/* A long-form thumbnail: one image, at most 4 words, the number in the accent colour.
+   node tools/inline-fonts.js films/<slug>/thumb.html
+   node tools/thumb.js films/<slug>/thumb.html films/<slug>/thumb.jpg
+   Check it at phone size (about 360 px wide) before using it. */
+/*FONTS-BEGIN*/
+var FONT_DATA = {};
+/*FONTS-END*/
+var W = 1280, H = 720, cv = document.getElementById("c"), g = cv.getContext("2d");
+var PAPER = "#f1ede4", ACCENT = "#ff6a1a";
+function font(f, w, s){ g.font = w + " " + s + "px " + (f==="mono" ? "Mono" : "Display"); g.fontStretch = f==="mono" ? "normal" : "expanded"; }
+function draw(){
+  var gr = g.createLinearGradient(0,0,W,H); gr.addColorStop(0,"#1b1622"); gr.addColorStop(1,"#08060b");
+  g.fillStyle = gr; g.fillRect(0,0,W,H);
+  g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 24;
+  font("mono", 800, 280); g.fillStyle = ACCENT; g.fillText("44", 60, 330);
+  font("disp", 800, 80); g.fillStyle = PAPER; g.fillText("WORDS THAT", 66, 450); g.fillText("SELL THE CLICK", 66, 545);
+}
+var a = new FontFace("Display", "url(data:font/ttf;base64," + FONT_DATA.display + ")", { weight:"100 900", stretch:"62% 125%" });
+var m = new FontFace("Mono", "url(data:font/ttf;base64," + FONT_DATA.mono + ")", { weight:"100 800" });
+Promise.all([a.load(), m.load()]).then(function(f){ f.forEach(function(x){ document.fonts.add(x); }); draw(); window.THUMB_READY = true; });
+})();
+</script>
+</body>
+</html>
